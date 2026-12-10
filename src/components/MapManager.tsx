@@ -36,7 +36,7 @@ export default function MapManager() {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-3 backdrop-blur-sm"
+          className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-3"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -48,7 +48,7 @@ export default function MapManager() {
             exit={{ y: 30, scale: 0.96, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 280, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="glass flex max-h-[88vh] w-full max-w-[720px] flex-col overflow-hidden rounded-[28px]"
+            className="panel flex max-h-[88vh] w-full max-w-[720px] flex-col overflow-hidden rounded-[28px]"
           >
             <div className="flex items-center gap-3 border-b border-white/[0.06] p-5">
               <div>

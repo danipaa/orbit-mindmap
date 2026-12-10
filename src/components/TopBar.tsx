@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReactFlow } from '@xyflow/react'
-import { ChevronDown, Download, FileJson, Image, LayoutGrid, Library, Redo2, Sparkles, Undo2, Upload } from 'lucide-react'
-import { activeMap, useOrbit } from '../lib/store'
+import { ChevronDown, Download, FileJson, Image, Keyboard, LayoutGrid, Library, Redo2, Sparkles, Undo2, Upload } from 'lucide-react'
+import { activeMap, fitPadding, useOrbit } from '../lib/store'
 import { BRANCH, PILLARS } from '../lib/theme'
 import type { Branch, MindMap, OrbitNode } from '../lib/types'
 import { exportJSON, exportPNG } from '../lib/exporters'
@@ -42,6 +42,7 @@ export default function TopBar() {
   const tidy = useOrbit((s) => s.tidy)
   const importMap = useOrbit((s) => s.importMap)
   const showToast = useOrbit((s) => s.showToast)
+  const setShortcutsOpen = useOrbit((s) => s.setShortcutsOpen)
   const rf = useReactFlow<OrbitNode>()
   const [menu, setMenu] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -50,7 +51,7 @@ export default function TopBar() {
 
   return (
     <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-wrap items-start gap-2 p-3 sm:p-4">
-      <div className="glass pointer-events-auto flex items-center gap-2 rounded-2xl py-1.5 pl-2 pr-1.5">
+      <div className="panel pointer-events-auto flex items-center gap-2 rounded-2xl py-1.5 pl-2 pr-1.5">
         <span className="hidden sm:block"><Logo /></span>
         <button
           onClick={() => setManagerOpen(true)}
@@ -65,7 +66,7 @@ export default function TopBar() {
         </button>
       </div>
 
-      <nav className="glass pointer-events-auto order-3 flex w-full items-center gap-1 overflow-x-auto rounded-2xl p-1 sm:order-none sm:mx-auto sm:w-auto">
+      <nav className="panel pointer-events-auto order-3 flex w-full items-center gap-1 overflow-x-auto rounded-2xl p-1 sm:order-none sm:mx-auto sm:w-auto">
         {chips.map((c) => {
           const active = focusBranch === c
           const color = c === 'all' ? '#ffffff' : BRANCH[c].color
@@ -93,7 +94,7 @@ export default function TopBar() {
         })}
       </nav>
 
-      <div className="glass pointer-events-auto ml-auto flex items-center gap-1 rounded-2xl p-1 sm:ml-0">
+      <div className="panel pointer-events-auto ml-auto flex items-center gap-1 rounded-2xl p-1 sm:ml-0">
         <button className={btn} onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
           <Undo2 size={16} />
         </button>
@@ -105,7 +106,7 @@ export default function TopBar() {
           title="Tidy layout"
           onClick={() => {
             tidy()
-            setTimeout(() => rf.fitView({ duration: 900, padding: 0.12 }), 50)
+            setTimeout(() => rf.fitView({ duration: 900, padding: fitPadding() }), 50)
           }}
         >
           <Sparkles size={16} />
@@ -120,7 +121,7 @@ export default function TopBar() {
                 initial={{ opacity: 0, y: -6, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -6, scale: 0.96 }}
-                className="glass absolute right-0 top-11 w-48 rounded-2xl p-1.5 text-sm shadow-2xl"
+                className="panel absolute right-0 top-11 w-48 rounded-2xl p-1.5 text-sm shadow-2xl"
                 onMouseLeave={() => setMenu(false)}
               >
                 {[
@@ -161,6 +162,9 @@ export default function TopBar() {
             }}
           />
         </div>
+        <button className={`${btn} hidden sm:grid`} title="Shortcuts ( ? )" onClick={() => setShortcutsOpen(true)}>
+          <Keyboard size={16} />
+        </button>
         <button className={`${btn} hidden sm:grid`} title="Maps" onClick={() => setManagerOpen(true)}>
           <LayoutGrid size={16} />
         </button>

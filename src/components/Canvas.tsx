@@ -3,17 +3,14 @@ import {
   Background,
   BackgroundVariant,
   ConnectionMode,
-  Controls,
-  MiniMap,
   ReactFlow,
   useReactFlow,
   type NodeMouseHandler,
 } from '@xyflow/react'
 import OrbitNodeView from './OrbitNode'
 import FloatingEdge from './FloatingEdge'
-import { activeMap, useOrbit } from '../lib/store'
+import { activeMap, fitPadding, useOrbit } from '../lib/store'
 import { hiddenSet } from '../lib/graph'
-import { BRANCH } from '../lib/theme'
 import type { OrbitNode, Preset } from '../lib/types'
 
 const nodeTypes = { orbit: OrbitNodeView }
@@ -34,8 +31,8 @@ export default function Canvas() {
   const initialFit = useMemo(
     () =>
       window.innerWidth < 640
-        ? { padding: 0.05, maxZoom: 1, nodes: map.nodes.filter((n) => n.data.kind === 'root' || n.data.kind === 'pillar').map((n) => ({ id: n.id })) }
-        : { padding: 0.1, maxZoom: 1 },
+        ? { padding: fitPadding(), maxZoom: 1, nodes: map.nodes.filter((n) => n.data.kind === 'root' || n.data.kind === 'pillar').map((n) => ({ id: n.id })) }
+        : { padding: fitPadding(), maxZoom: 1 },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
@@ -56,7 +53,7 @@ export default function Canvas() {
       return
     }
     const ids = focusBranch === 'all' ? undefined : map.nodes.filter((n) => n.data.branch === focusBranch || n.data.kind === 'root').map((n) => ({ id: n.id }))
-    rf.fitView({ nodes: ids, duration: 900, padding: 0.15 })
+    rf.fitView({ nodes: ids, duration: 900, padding: fitPadding() })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusBranch])
 
@@ -112,6 +109,13 @@ export default function Canvas() {
       onEdgesChange={onEdgesChange}
       onConnect={onConnect}
       onNodeClick={onNodeClick}
+      onNodeDoubleClick={(_, n) => rf.setCenter(n.position.x, n.position.y, { zoom: Math.max(1.2, rf.getZoom()), duration: 600 })}
+      zoomOnDoubleClick={false}
+      zoomOnPinch
+      panOnScroll={false}
+      zoomOnScroll
+      selectNodesOnDrag={false}
+      elevateEdgesOnSelect={false}
       onPaneClick={() => select(null)}
       onNodeDragStart={() => snapshot()}
       onDrop={onDrop}
@@ -128,18 +132,7 @@ export default function Canvas() {
       connectionLineStyle={{ stroke: '#ffffff88', strokeWidth: 1.5, strokeDasharray: '5 5' }}
       proOptions={{ hideAttribution: true }}
     >
-      <Background variant={BackgroundVariant.Dots} gap={30} size={1.2} color="rgba(255,255,255,0.07)" />
-      <Controls showInteractive={false} position="bottom-right" />
-      <MiniMap
-        position="bottom-right"
-        className="!hidden lg:!block"
-        pannable
-        zoomable
-        nodeColor={(n) => BRANCH[(n as OrbitNode).data.branch].color}
-        nodeBorderRadius={8}
-        maskColor="rgba(8,8,10,0.75)"
-        style={{ marginRight: 56 }}
-      />
+      <Background variant={BackgroundVariant.Dots} gap={32} size={1.1} color="rgba(255,255,255,0.06)" />
     </ReactFlow>
   )
 }

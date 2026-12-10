@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { persist, type PersistStorage } from 'zustand/middleware'
 import {
   applyEdgeChanges,
   applyNodeChanges,
@@ -24,6 +24,7 @@ type State = {
   dropTargetId: string | null
   libraryOpen: boolean
   managerOpen: boolean
+  shortcutsOpen: boolean
   toast: { id: number; text: string } | null
   past: Snapshot[]
   future: Snapshot[]
@@ -60,7 +61,37 @@ type State = {
   setDropTarget: (id: string | null) => void
   setLibraryOpen: (v: boolean) => void
   setManagerOpen: (v: boolean) => void
+  setShortcutsOpen: (v: boolean) => void
   showToast: (text: string) => void
+}
+
+// Save to localStorage at most every 400ms (not on every drag frame).
+let saveTimer: ReturnType<typeof setTimeout> | undefined
+let pending: { name: string; value: unknown } | null = null
+const flush = () => {
+  if (!pending) return
+  try {
+    localStorage.setItem(pending.name, JSON.stringify(pending.value))
+  } catch {
+    /* storage full or blocked */
+  }
+  pending = null
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', flush)
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush())
+}
+const storage: PersistStorage<unknown> = {
+  getItem: (name) => {
+    const raw = localStorage.getItem(name)
+    return raw ? JSON.parse(raw) : null
+  },
+  setItem: (name, value) => {
+    pending = { name, value }
+    clearTimeout(saveTimer)
+    saveTimer = setTimeout(flush, 400)
+  },
+  removeItem: (name) => localStorage.removeItem(name),
 }
 
 export const activeMap = (s: Pick<State, 'maps' | 'activeId'>) => s.maps[s.activeId]
@@ -86,6 +117,7 @@ export const useOrbit = create<State>()(
         dropTargetId: null,
         libraryOpen: typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
         managerOpen: false,
+        shortcutsOpen: false,
         toast: null,
         past: [],
         future: [],
@@ -270,13 +302,27 @@ export const useOrbit = create<State>()(
         },
         setLibraryOpen: (v) => set({ libraryOpen: v }),
         setManagerOpen: (v) => set({ managerOpen: v }),
+        setShortcutsOpen: (v) => set({ shortcutsOpen: v }),
         showToast: (text) => set({ toast: { id: Date.now(), text } }),
       }
     },
     {
       name: 'orbit-mindmap-v1',
       version: 1,
+      storage: storage as never,
       partialize: (s) => ({ maps: s.maps, order: s.order, activeId: s.activeId }),
     },
   ),
 )
+
+/** Fit padding that keeps cards out from under the open panels. */
+export function fitPadding() {
+  const s = useOrbit.getState()
+  const wide = typeof window !== 'undefined' && window.innerWidth >= 640
+  return {
+    top: wide ? '96px' : '150px',
+    bottom: '84px',
+    left: wide && s.libraryOpen ? '350px' : '24px',
+    right: wide && s.selectedId ? '380px' : '24px',
+  } as const
+}

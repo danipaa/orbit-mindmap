@@ -45,7 +45,9 @@ function FloatingEdge({ id, source, target }: EdgeProps) {
   const s = useInternalNode<OrbitNode>(source)
   const t = useInternalNode<OrbitNode>(target)
   const focusBranch = useOrbit((st) => st.focusBranch)
-  const dur = useMemo(() => 2.6 + Math.random() * 2.4, [])
+  // Flowing light only on the lines touching the selected card (keeps the canvas fast).
+  const active = useOrbit((st) => st.selectedId === source || st.selectedId === target)
+  const dur = useMemo(() => 1.8 + Math.random() * 1.2, [])
   if (!s || !t || !s.measured?.width || !t.measured?.width) return null
 
   const sp = intersection(s, t)
@@ -67,7 +69,7 @@ function FloatingEdge({ id, source, target }: EdgeProps) {
 
   return (
     <g style={{ opacity: dim ? 0.06 : 1, transition: 'opacity .5s ease' }}>
-      <path d={path} fill="none" stroke={color} strokeOpacity={0.1} strokeWidth={7} />
+      {active && <path d={path} fill="none" stroke={color} strokeOpacity={0.18} strokeWidth={8} />}
       {muted ? (
         <path id={id} d={path} fill="none" stroke={color} strokeOpacity={0.35} strokeWidth={1.4} strokeDasharray="4 6" />
       ) : (
@@ -76,17 +78,22 @@ function FloatingEdge({ id, source, target }: EdgeProps) {
           d={path}
           fill="none"
           stroke={color}
-          strokeOpacity={0.6}
-          strokeWidth={1.6}
+          strokeOpacity={active ? 0.95 : 0.5}
+          strokeWidth={active ? 2.2 : 1.5}
           initial={{ pathLength: 0 } as never}
           animate={{ pathLength: 1 } as never}
           transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
         />
       )}
-      {!muted && !dim && (
-        <circle r={2.4} fill={color} style={{ filter: `drop-shadow(0 0 4px ${color})` }}>
-          <animateMotion dur={`${dur}s`} repeatCount="indefinite" path={path} />
-        </circle>
+      {active && !dim && (
+        <>
+          <circle r={3} fill={color}>
+            <animateMotion dur={`${dur}s`} repeatCount="indefinite" path={path} />
+          </circle>
+          <circle r={2} fill="#fff" opacity={0.8}>
+            <animateMotion dur={`${dur}s`} begin={`${dur / 2}s`} repeatCount="indefinite" path={path} />
+          </circle>
+        </>
       )}
     </g>
   )

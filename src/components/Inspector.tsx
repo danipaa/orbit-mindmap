@@ -42,8 +42,8 @@ export default function Inspector() {
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 40, opacity: 0, scale: 0.98 }}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className="glass absolute inset-x-3 bottom-3 z-40 max-h-[70vh] overflow-y-auto rounded-3xl p-4 sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-[76px] sm:max-h-[calc(100vh-96px)] sm:w-[340px]"
-          style={{ background: 'rgba(13,13,16,0.92)', boxShadow: `0 30px 80px rgba(0,0,0,0.6), inset 0 1px 0 ${b.color}33` }}
+          className="panel absolute inset-x-3 bottom-3 z-40 max-h-[70vh] overflow-y-auto rounded-3xl p-4 sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-[76px] sm:max-h-[calc(100vh-170px)] sm:w-[340px]"
+          style={{ boxShadow: `0 30px 80px rgba(0,0,0,0.6), inset 0 1px 0 ${b.color}33` }}
         >
           <div className="mb-3 flex items-center gap-2">
             <span className="rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em]" style={{ background: b.soft, color: b.color }}>

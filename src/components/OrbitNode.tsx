@@ -96,9 +96,8 @@ function OrbitNodeView({ id, data, selected }: NodeProps<OrbitNode>) {
       <motion.div
         initial={{ scale: 0.3, opacity: 0 }}
         animate={{ scale: 1, opacity: dim ? 0.12 : 1 }}
-        whileHover={{ scale: 1.04 }}
         transition={{ type: 'spring', stiffness: 160, damping: 15, delay: dim ? 0 : delay }}
-        className="relative flex w-[212px] items-center gap-3 rounded-[22px] border px-3.5 py-3"
+        className="orbit-card relative flex w-[212px] items-center gap-3 rounded-[22px] border px-3.5 py-3"
         style={{
           borderColor: `${b.color}55`,
           background: `linear-gradient(135deg, ${b.soft}, rgba(14,14,17,0.96) 60%)`,
@@ -127,9 +126,8 @@ function OrbitNodeView({ id, data, selected }: NodeProps<OrbitNode>) {
     <motion.div
       initial={{ scale: 0.3, opacity: 0 }}
       animate={{ scale: 1, opacity: dim ? 0.12 : data.status === 'later' || data.status === 'paused' ? 0.72 : 1 }}
-      whileHover={{ scale: 1.05 }}
       transition={{ type: 'spring', stiffness: 170, damping: 16, delay: dim ? 0 : delay }}
-      className={`relative overflow-hidden rounded-2xl border border-white/[0.08] ${isBranch ? 'w-[196px] px-3.5 py-3' : 'w-[168px] px-3 py-2.5'}`}
+      className={`orbit-card relative overflow-hidden rounded-2xl border border-white/[0.08] ${isBranch ? 'w-[196px] px-3.5 py-3' : 'w-[168px] px-3 py-2.5'}`}
       style={{
         background: data.vision
           ? 'linear-gradient(135deg, rgba(245,196,81,0.16), rgba(14,14,17,0.97) 65%)'
