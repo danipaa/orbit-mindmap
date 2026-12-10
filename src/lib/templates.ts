@@ -99,6 +99,7 @@ const LIFE: { branch: Branch; spec: Spec }[] = [
             { title: 'Archery', emoji: '🏹', status: 'idea' },
             { title: 'Running', emoji: '🏃', status: 'idea' },
             { title: 'Drawing', emoji: '✏️', status: 'idea' },
+            { title: 'Planting', emoji: '🌱', status: 'idea' },
           ],
         },
         {

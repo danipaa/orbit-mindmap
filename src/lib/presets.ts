@@ -57,6 +57,7 @@ export const PRESETS: Preset[] = [
   { title: 'Archery', emoji: '🏹', branch: 'happiness', group: 'Hobbies', parent: 'Hobbies' },
   { title: 'Running', emoji: '🏃', branch: 'happiness', group: 'Hobbies', parent: 'Hobbies' },
   { title: 'Drawing', emoji: '✏️', branch: 'happiness', group: 'Hobbies', parent: 'Hobbies' },
+  { title: 'Planting', emoji: '🌱', branch: 'happiness', group: 'Hobbies', parent: 'Hobbies' },
   { title: 'Photography', emoji: '📷', branch: 'happiness', group: 'Hobbies', parent: 'Hobbies' },
   { title: 'Gaming', emoji: '🎮', branch: 'happiness', group: 'Hobbies', parent: 'Hobbies' },
   { title: 'Travel', emoji: '✈️', branch: 'happiness', group: 'Hobbies', parent: 'Hobbies' },
